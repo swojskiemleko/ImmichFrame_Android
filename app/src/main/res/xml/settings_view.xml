@@ -1,65 +1,65 @@
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <PreferenceCategory android:title="Connection Settings">
+    <PreferenceCategory android:title="Połączenie">
         <EditTextPreference
             android:defaultValue=""
             android:inputType="textUri"
             android:key="webview_url"
-            android:title="ImmichFrame Server URL" />
+            android:title="Adres serwera ramki" />
         <EditTextPreference
             android:defaultValue=""
             android:key="authSecret"
-            android:title="Authorization Secret" />
+            android:title="Hasło dostępu (opcjonalne)" />
     </PreferenceCategory>
 
-    <PreferenceCategory android:title="Display Options">
+    <PreferenceCategory android:title="Wyświetlanie">
         <SwitchPreferenceCompat
             android:defaultValue="true"
             android:key="useWebView"
-            android:title="Use WebView?" />
+            android:title="Wygląd z serwera (zalecane)" />
         <SwitchPreferenceCompat
             android:defaultValue="false"
             android:key="blurredBackground"
-            android:title="Blurred Background?" />
+            android:title="Rozmyte tło" />
         <SwitchPreferenceCompat
             android:defaultValue="false"
             android:key="showCurrentDate"
-            android:title="Show Current Date?" />
+            android:title="Pokazuj dzisiejszą datę" />
         <SwitchPreferenceCompat
             android:defaultValue="false"
             android:key="settingsLock"
-            android:title="Lock access to these settings?" />
+            android:title="Zablokuj te ustawienia" />
     </PreferenceCategory>
 
-    <PreferenceCategory android:title="Active Times">
+    <PreferenceCategory android:title="Godziny pracy">
         <SwitchPreferenceCompat
             android:defaultValue="false"
             android:key="activeTimes"
-            android:title="Set Active Hours?" />
+            android:title="Wyłączaj ekran w nocy" />
         <Preference
             android:dependency="activeTimes"
             android:key="active_schedule_edit"
-            android:summary="Per-weekday on/off times"
-            android:title="Edit Active Schedule" />
+            android:summary="Osobne godziny dla każdego dnia"
+            android:title="Ustaw godziny" />
         <Preference
             android:dependency="activeTimes"
             android:key="active_schedule_admin"
-            android:summary="Allow the frame to turn off the screen and sleep the device during inactive hours"
-            android:title="Enable Screen-Off Permission" />
+            android:summary="Pozwól ramce wyłączać ekran poza godzinami pracy"
+            android:title="Zezwól na wyłączanie ekranu" />
     </PreferenceCategory>
 
-    <PreferenceCategory android:title="Android Settings">
+    <PreferenceCategory android:title="Android">
         <Preference
             android:defaultValue=""
             android:key="androidSettings"
-            android:title="Launch Android Settings" />
+            android:title="Otwórz ustawienia Androida (np. Wi-Fi)" />
     </PreferenceCategory>
 
-    <PreferenceCategory android:title="Interactions">
+    <PreferenceCategory android:title="Obsługa">
         <Preference
             android:key="interactions"
             android:selectable="false"
-            android:summary="⬆️ Open Settings\n🆗 Play/Pause\n⬅️ Previous Image\n➡️ Next Image\n👇 Open Settings (swipe)" />
+            android:summary="Dotknij zdjęcia, aby zobaczyć przyciski.\nPrzesuń palcem w dół, aby otworzyć te ustawienia." />
     </PreferenceCategory>
 
     <Preference

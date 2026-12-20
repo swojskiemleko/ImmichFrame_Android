@@ -1,39 +1,61 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pl">
 <head>
+    <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Error</title>
+    <title>Brak połączenia</title>
     <style>
+        html, body { margin: 0; height: 100%; }
         body {
-            background-color: #121212;
-            color: #ffffff;
+            background: #120e0a;
+            color: #faf3e8;
             font-family: sans-serif;
-            padding: 20px;
-            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 0 9vh 8vh;
+            box-sizing: border-box;
         }
-        h2 {
-            color: #ff5555;
+        h1 { margin: 0 0 2vh; font-size: 7.5vh; font-weight: 700; line-height: 1.05; }
+        p { margin: 0 0 1.6vh; font-size: 4.5vh; line-height: 1.3; max-width: 80vw; }
+        .muted { color: #e3cfb4; font-size: 4vh; }
+        .row { display: flex; gap: 2.5vh; margin: 2vh 0; align-items: center; }
+        button {
+            font: inherit; font-size: 4.5vh; font-weight: 700;
+            min-height: 11.5vh; padding: 0 5.5vh; border-radius: 3.2vh; border: 0;
+            background: #faf3e8; color: #2a211a;
         }
-        .error-details {
-            margin-top: 20px;
-            font-size: 14px;
-            color: #bbbbbb;
-        }
+        button.secondary { background: transparent; color: #faf3e8; border: 2px solid rgba(250,243,232,.5); font-weight: 600; }
+        .details { color: #9c968b; font-size: 2.6vh; }
     </style>
 </head>
 <body>
-    <h2>Oops! Something went wrong.</h2>
-    <p>Unable to load the page. Please check your connection.</p>
-    <p>Retrying in 5 seconds...</p>
-    <div class="error-details" id="error-details">
-        <!-- Error info will be injected by JavaScript -->
+    <h1>Ramka nie ma połączenia</h1>
+    <p>Nie mogę połączyć się z albumem rodziny. Sprawdź, czy działa Wi-Fi i czy włączony jest komputer z serwerem.</p>
+    <p class="muted" id="countdown">Kolejna próba za 30 s</p>
+    <div class="row">
+        <button id="retry">Spróbuj teraz</button>
+        <button class="secondary" id="wifi">Ustawienia Wi-Fi</button>
     </div>
+    <p class="muted">Nie pomaga? Wyłącz i włącz router, a potem zadzwoń do Maksyma.</p>
+    <p class="details" id="error-details"></p>
     <script>
-        function showError(code, description) {
-            document.getElementById("error-details").innerHTML =
-                "<p><strong>Error code:</strong> " + code + "</p>" +
-                "<p><strong>Description:</strong> " + description + "</p>";
+        var target = '';
+        var left = 30;
+        function showError(code, description, url) {
+            target = url || '';
+            document.getElementById('error-details').textContent = 'Błąd ' + code + ': ' + description;
         }
+        document.getElementById('retry').onclick = function () {
+            if (target) { window.location.href = target; } else { window.history.back(); }
+        };
+        document.getElementById('wifi').onclick = function () {
+            window.location.href = 'intent:#Intent;action=android.settings.WIFI_SETTINGS;end';
+        };
+        setInterval(function () {
+            left = Math.max(0, left - 1);
+            document.getElementById('countdown').textContent = left > 0 ? 'Kolejna próba za ' + left + ' s' : 'Łączę…';
+        }, 1000);
     </script>
 </body>
 </html>

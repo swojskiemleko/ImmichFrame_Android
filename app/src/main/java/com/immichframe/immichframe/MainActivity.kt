@@ -61,6 +61,7 @@ import androidx.core.view.isVisible
 
 class MainActivity : AppCompatActivity() {
     private lateinit var webView: WebView
+    private var wifiWatchdog: WifiWatchdog? = null
     private lateinit var imageView1: ImageView
     private lateinit var imageView2: ImageView
     private lateinit var videoView: VideoView
@@ -151,6 +152,7 @@ class MainActivity : AppCompatActivity() {
 
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         setContentView(R.layout.main_view)
+        wifiWatchdog = WifiWatchdog(this).also { it.start() }
         hideSystemUI()
 
         // Clean up settings of the removed Screen Dimming feature (replaced by Active Times)
@@ -722,9 +724,23 @@ class MainActivity : AppCompatActivity() {
                 ): Boolean {
                     val url = request?.url
                     if (url != null) {
-                        // Open the URL in the default browser
-                        val intent = Intent(Intent.ACTION_VIEW, url)
-                        startActivity(intent)
+                        val serverUrl = prefs.getString("webview_url", "")?.trim() ?: ""
+                        // The offline page retries by navigating back to the frame's own server.
+                        if (serverUrl.isNotEmpty() && url.toString().startsWith(serverUrl.trimEnd('/'))) {
+                            return false
+                        }
+                        try {
+                            val intent = if (url.scheme == "intent") {
+                                Intent.parseUri(url.toString(), Intent.URI_INTENT_SCHEME)
+                            } else {
+                                // Open other links in the default browser
+                                Intent(Intent.ACTION_VIEW, url)
+                            }
+                            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            startActivity(intent)
+                        } catch (e: Exception) {
+                            Log.w("MainActivity", "Cannot open $url", e)
+                        }
                         return true
                     }
                     return false
@@ -750,7 +766,8 @@ class MainActivity : AppCompatActivity() {
                         Handler(Looper.getMainLooper()).postDelayed({
                             val errorCode = error.errorCode
                             val errorDescription = error.description.toString().replace("'", "\\'")
-                            view?.evaluateJavascript("showError('$errorCode', '$errorDescription')", null)
+                            val retryUrl = (prefs.getString("webview_url", "")?.trim() ?: "").replace("'", "\\'")
+                            view?.evaluateJavascript("showError('$errorCode', '$errorDescription', '$retryUrl')", null)
                         }, 500)
                     }
                     Handler(Looper.getMainLooper()).postDelayed({
@@ -768,7 +785,7 @@ class MainActivity : AppCompatActivity() {
                         if (currentUrl.isNotEmpty()) {
                             webView.loadUrl(currentUrl)
                         }
-                    }, 5000)
+                    }, 30000)
                 }
             }
             webView.settings.javaScriptEnabled = true
@@ -1211,6 +1228,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
+        wifiWatchdog?.stop()
         rcpServer.stop()
         stopVideo()
         unregisterReceiver(screenStateReceiver)
@@ -1220,7 +1238,7 @@ class MainActivity : AppCompatActivity() {
     private fun loadWebViewWithRetry(
         url: String,
         attempt: Int = 1,
-        maxAttempts: Int = 36
+        maxAttempts: Int = Int.MAX_VALUE
     ) {
         lifecycleScope.launch {
             val reachable = withContext(Dispatchers.IO) {
@@ -1230,18 +1248,22 @@ class MainActivity : AppCompatActivity() {
             if (reachable) {
                 webView.loadUrl(url)
             } else if (attempt <= maxAttempts) {
-                Toast.makeText(
-                    this@MainActivity,
-                    "Connecting to server... Attempt $attempt of $maxAttempts",
-                    Toast.LENGTH_SHORT
-                ).show()
+                // Keep trying (the Wi-Fi watchdog may bring the network back), but only
+                // remind the viewer once a minute instead of every attempt.
+                if (attempt == 1 || attempt % 12 == 0) {
+                    Toast.makeText(
+                        this@MainActivity,
+                        "Łączę z albumem rodziny…",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
 
                 delay(5_000)
                 loadWebViewWithRetry(url, attempt + 1, maxAttempts)
             } else {
                 Toast.makeText(
                     this@MainActivity,
-                    "Could not connect to server after $maxAttempts attempts",
+                    "Nie mogę połączyć się z serwerem",
                     Toast.LENGTH_LONG
                 ).show()
 
