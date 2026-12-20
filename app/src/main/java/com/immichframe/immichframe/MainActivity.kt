@@ -1049,9 +1049,8 @@ class MainActivity : AppCompatActivity() {
             stopVideo()
             stopImageTimer()
             stopWeatherTimer()
-            if (useWebView) {
-                webView.loadUrl("about:blank")
-            }
+            // Keep the web page loaded under the dark overlay: it is what listens for the
+            // phone remote, so blanking it would leave no way to turn the screen back on.
             dimOverlay.apply {
                 visibility = View.VISIBLE
                 alpha = 0.99f
